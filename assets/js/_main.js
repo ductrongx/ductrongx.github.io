@@ -9,43 +9,82 @@
 const PLOTLY_URL = "https://cdn.jsdelivr.net/npm/plotly.js@3.6.0/dist/plotly.min.js";
 const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 
-// Detect OS/browser preference
-const browserPref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+const themeIcons = new Map([["light", "fa-sun"], ["paper", "fa-book-open"], ["dark", "fa-moon"]]);
+let themePreference;
+try {
+  themePreference = localStorage.getItem("theme");
+} catch {
+  // Follow the system theme when storage is unavailable.
+}
 
-// Determine the computed theme, which can be "dark" or "light".
 function determineComputedTheme() {
-  // Determine the expected state of the theme toggle, which can be "dark", "light", or default "system"
-  let themeSetting = localStorage.getItem("theme");
-  themeSetting = (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") ? "system" : themeSetting;
-
-  // Return the setting if set, or use the browser preference
-  if (themeSetting != "system") {
-    return themeSetting;
-  }
-  return browserPref ? "dark" : "light";
+  return themeIcons.has(themePreference) ? themePreference : systemTheme.matches ? "dark" : "light";
 }
 
-// Set the theme on page load or when explicitly called. Without an argument the
-// theme is the stored preference or, failing that, the OS/browser preference.
-function setTheme(theme) {
-  const use_theme = theme || determineComputedTheme();
+function setupThemePicker() {
+  const picker = document.querySelector("#theme-toggle");
+  const trigger = picker.querySelector(".theme-toggle__trigger");
+  const options = picker.querySelector("#theme-options");
+  const choices = Array.from(options.querySelectorAll("[data-theme-choice]"));
+  const icon = picker.querySelector("#theme-icon");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
 
-  if (use_theme === "dark") {
-    $("html").attr("data-theme", "dark");
-    $("#theme-icon").removeClass("fa-sun").addClass("fa-moon");
-  } else if (use_theme === "light") {
-    $("html").removeAttr("data-theme");
-    $("#theme-icon").removeClass("fa-moon").addClass("fa-sun");
+  function applyTheme() {
+    const theme = determineComputedTheme();
+    const root = document.documentElement;
+    if (theme === "light") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+
+    icon.classList.remove(...themeIcons.values());
+    icon.classList.add(themeIcons.get(theme));
+    for (const choice of choices) {
+      choice.setAttribute("aria-pressed", String(choice.dataset.themeChoice === theme));
+    }
+    themeColor.content = getComputedStyle(root).getPropertyValue("--global-bg-color").trim();
   }
-}
 
-// Toggle the theme manually
-function toggleTheme() {
-  const current_theme = $("html").attr("data-theme");
-  const new_theme = current_theme === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", new_theme);
-  setTheme(new_theme);
-  redrawPlotly();
+  function setOpen(open, restoreFocus = false) {
+    options.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) options.querySelector('[aria-pressed="true"]').focus();
+    else if (restoreFocus) trigger.focus();
+  }
+
+  trigger.addEventListener("click", () => setOpen(options.hidden));
+  for (const choice of choices) {
+    choice.addEventListener("click", () => {
+      themePreference = choice.dataset.themeChoice;
+      try {
+        localStorage.setItem("theme", themePreference);
+      } catch {
+        // The chosen theme still applies to this page.
+      }
+      applyTheme();
+      setOpen(false, true);
+      redrawPlotly();
+    });
+  }
+
+  document.addEventListener("click", event => {
+    if (!options.hidden && !picker.contains(event.target)) setOpen(false);
+  });
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !options.hidden) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  picker.addEventListener("focusout", event => {
+    if (!options.hidden && !picker.contains(event.relatedTarget)) setOpen(false);
+  });
+  systemTheme.addEventListener("change", () => {
+    if (!themeIcons.has(themePreference)) {
+      applyTheme();
+      redrawPlotly();
+    }
+  });
+  applyTheme();
 }
 
 // Defer the loading of Mermaid to only if there is a field on the page to be rendered
@@ -114,12 +153,14 @@ if (plotlyElements.length > 0) {
 }
 
 function redrawPlotly() {
+  if (!window.Plotly) return;
   plotlyElements.forEach(function(elem) {
     // Parse the Plotly JSON data
     let jsonData = JSON.parse(elem.textContent);
 
     // Get the Plotly node
     let chartElement = $(elem).parent().next().get(0);
+    if (!chartElement) return;
 
     // Set the theme for the plot and render it
     const theme = (determineComputedTheme() === "dark") ? plotlyDarkLayout : plotlyLightLayout;
@@ -131,6 +172,104 @@ function redrawPlotly() {
     Plotly.react(chartElement, jsonData.data, jsonData.layout);
   });
 }
+
+function setupPageOutline() {
+  const outline = document.querySelector(".page-toc");
+  const content = document.querySelector(".page__content");
+  if (!outline || !content || content.querySelector(".toc")) return;
+
+  const headings = Array.from(content.querySelectorAll("h2[id], h3[id]"))
+    .filter(heading => heading.id && heading.textContent.trim());
+  if (headings.length < 2) return;
+
+  const list = outline.querySelector("ul");
+  const entries = [];
+  let section;
+  let subsectionList;
+
+  for (const heading of headings) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + encodeURIComponent(heading.id);
+    link.textContent = heading.textContent.trim();
+    item.append(link);
+    entries.push({ heading, link });
+
+    if (heading.tagName === "H2") {
+      section = item;
+      subsectionList = null;
+      list.append(item);
+    } else if (section) {
+      if (!subsectionList) {
+        subsectionList = document.createElement("ul");
+        section.append(subsectionList);
+      }
+      subsectionList.append(item);
+    } else {
+      list.append(item);
+    }
+  }
+
+  // Match the breakpoint used by the article grid in _page.scss.
+  const wideArticle = window.matchMedia("(min-width: 1280px)");
+  outline.open = wideArticle.matches;
+  outline.hidden = false;
+  wideArticle.addEventListener("change", event => {
+    outline.open = event.matches;
+  });
+
+  const masthead = document.querySelector(".masthead");
+  let activeLink;
+  let updateFrame;
+
+  function entryFromHash() {
+    return entries.find(entry => entry.link.hash === window.location.hash);
+  }
+
+  function setActive(link) {
+    if (activeLink === link) return;
+    activeLink?.removeAttribute("aria-current");
+    link.setAttribute("aria-current", "location");
+    activeLink = link;
+  }
+
+  function updateActiveSection() {
+    updateFrame = undefined;
+    const readingLine = (masthead?.getBoundingClientRect().bottom ?? 0) + 32;
+    let current = entries[0];
+    for (const entry of entries) {
+      if (entry.heading.getBoundingClientRect().top > readingLine) break;
+      current = entry;
+    }
+
+    // Near the end, a linked heading may be visible but unable to reach the reading line.
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      const linked = entryFromHash();
+      const linkedTop = linked?.heading.getBoundingClientRect().top;
+      if (linkedTop > readingLine && linkedTop < window.innerHeight) current = linked;
+    }
+    setActive(current.link);
+  }
+
+  function scheduleUpdate() {
+    if (updateFrame === undefined) {
+      updateFrame = window.requestAnimationFrame(updateActiveSection);
+    }
+  }
+
+  function updateFromHash() {
+    const target = entryFromHash();
+    if (target) setActive(target.link);
+    else scheduleUpdate();
+  }
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("hashchange", updateFromHash);
+  updateFromHash();
+}
+
+setupPageOutline();
 
 /* ==========================================================================
    Actions that should occur when the page has been fully loaded
@@ -151,17 +290,7 @@ $(document).ready(function () {
   const scssLarge = 925;          // pixels, from /_sass/_themes.scss
   const scssMastheadHeight = 70;  // pixels, from the current theme (e.g., /_sass/theme/_default.scss)
 
-  // If the user hasn't chosen a theme, follow the OS preference
-  setTheme();
-  window.matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener("change", (e) => {
-          if (!localStorage.getItem("theme")) {
-            setTheme(e.matches ? "dark" : "light");
-          }
-        });
-
-  // Enable the theme toggle
-  $('#theme-toggle').on('click', toggleTheme);
+  setupThemePicker();
 
   // Follow menu drop down
   $(".author__urls-wrapper button").on("click", function () {

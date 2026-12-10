@@ -27,6 +27,7 @@ layout: default
       {% unless page.header.overlay_color or page.header.overlay_image %}
         <header>
           {% if page.title %}<h1 class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>{% endif %}
+          {% if page.subtitle %}<p class="page__lead">{{ page.subtitle | escape }}</p>{% endif %}
           {% if page.read_time %}
             <p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
           {% endif %}
@@ -34,9 +35,7 @@ layout: default
           <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.modified | date: "%Y-%m-%d" }}">{{ page.modified | date: "%B %d, %Y" }}</time></p>
         {% endif %}
         
-        {% if page.collection == 'teaching' %}
-          <p> {{ page.type }}, <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif page.venue and page.date %}
+        {% if page.venue and page.date %}
           <p>Published in <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif page.date %}
           <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
@@ -44,7 +43,18 @@ layout: default
         </header>
       {% endunless %}
 
+      {% if page.toc != false and page.url != "/" %}
+        {% assign toc_label = site.data.ui-text[site.locale].toc_label | default: "On this page" %}
+        <details class="page-toc" hidden>
+          <summary>{{ toc_label | escape }}</summary>
+          <nav aria-label="{{ toc_label | escape }}">
+            <ul></ul>
+          </nav>
+        </details>
+      {% endif %}
+
       <section class="page__content" itemprop="text">
+        {% include cover-image.html entry=page variant="detail" %}
         {{ content }}
 
         {% include /components/citations.html
@@ -76,15 +86,23 @@ layout: default
 
   {% comment %}<!-- only show related on a post page when not disabled -->{% endcomment %}
   {% if page.id and page.related and site.related_posts.size > 0 %}
-    <div class="page__related">
+    <div class="page__related{% if page.collection == 'posts' %} page__related--blog{% endif %}">
       {% if site.data.ui-text[site.locale].related_label %}
         <h4 class="page__related-title">{{ site.data.ui-text[site.locale].related_label | default: "You May Also Enjoy" }}</h4>
       {% endif %}
-      <div class="grid__wrapper">
-        {% for post in site.related_posts limit:4 %}
-          {% include archive-single.html type="grid" %}
-        {% endfor %}
-      </div>
+      {% if page.collection == 'posts' %}
+        <ul class="blog-related">
+          {% for post in site.related_posts limit:4 %}
+            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="grid__wrapper">
+          {% for post in site.related_posts limit:4 %}
+            {% include archive-single.html type="grid" %}
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
   {% endif %}
 </div>

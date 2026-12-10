@@ -12,9 +12,13 @@
   {% assign title = post.title %}
 {% endif %}
 
+{% assign has_cover = false %}
+{% if post.cover and post.cover != empty %}{% assign has_cover = true %}{% endif %}
 <div class="{{ include.type | default: "list" }}__item">
-  <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
-    {% if include.type == "grid" and teaser %}
+  <article class="archive__item{% if has_cover and include.type != "grid" %} entry-with-cover{% endif %}" itemscope itemtype="http://schema.org/CreativeWork">
+    {% if include.type == "grid" and has_cover %}
+      {% include cover-image.html entry=post variant="thumbnail" %}
+    {% elsif include.type == "grid" and teaser %}
       <div class="archive__item-teaser">
         <img src=
           {% if teaser contains "://" %}
@@ -26,6 +30,7 @@
       </div>
     {% endif %}
 
+    {% if has_cover and include.type != "grid" %}<div class="entry-with-cover__text">{% endif %}
     <h2 class="archive__item-title" itemprop="headline">
       {% if post.link %}
         <a href="{{ post.link }}">{{ title }}</a> <a href="{{ base_path }}{{ post.url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
@@ -38,9 +43,7 @@
       <p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
 
-        {% if post.collection == 'teaching' %}
-          <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif post.collection == 'publications' %}
+        {% if post.collection == 'publications' %}
           <p>Published in <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif post.date %}
          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
@@ -59,5 +62,9 @@
         bibtexurl=post.bibtexurl
     %}    
 
+    {% if has_cover and include.type != "grid" %}
+      </div>
+      {% include cover-image.html entry=post variant="thumbnail" %}
+    {% endif %}
   </article>
 </div>

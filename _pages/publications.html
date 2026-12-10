@@ -9,30 +9,31 @@ author_profile: true
   <div class="wordwrap">You can also find my articles on <a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</div>
 {% endif %}
 
-{% include base_path %}
-
-<!-- New style rendering if publication categories are defined -->
 {% assign publications = site.publications | where_exp: "publication", "publication.published != false" %}
 {% if publications.size == 0 %}
-  <p>No publications listed yet.</p>
+  <p>No publications to list yet.</p>
 {% elsif site.publication_category %}
+  {% assign ungrouped = publications %}
   {% for category in site.publication_category  %}
-    {% assign title_shown = false %}
-    {% for post in publications reversed %}
-      {% if post.category != category[0] %}
-        {% continue %}
-      {% endif %}
-      {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
-        {% assign title_shown = true %}
-      {% endunless %}
-      {% include archive-single.html %}
-    {% endfor %}
+    {% assign entries = publications | where: "category", category[0] | reverse %}
+    {% if entries.size > 0 %}
+      <h2 class="publication-group-title">{{ category[1].title | escape }}</h2>
+      {% include entry-list.html entries=entries heading="h3" %}
+      {% assign ungrouped = ungrouped | where_exp: "publication", "publication.category != category[0]" %}
+    {% endif %}
   {% endfor %}
+  {% if ungrouped.size > 0 %}
+    {% assign entries = ungrouped | reverse %}
+    {% if ungrouped.size < publications.size %}
+      <h2 class="publication-group-title">Other publications</h2>
+      {% include entry-list.html entries=entries heading="h3" %}
+    {% else %}
+      {% include entry-list.html entries=entries %}
+    {% endif %}
+  {% endif %}
 {% else %}
-  {% for post in publications reversed %}
-    {% include archive-single.html %}
-  {% endfor %}
+  {% assign entries = publications | reverse %}
+  {% include entry-list.html entries=entries %}
 {% endif %}
 
 

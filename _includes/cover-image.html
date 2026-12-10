@@ -1,0 +1,9 @@
+{% assign cover_url = include.entry.cover | default: include.entry.github_cover %}
+{% if cover_url and cover_url != empty %}
+  {% unless cover_url contains "://" %}
+    {% assign cover_url = cover_url | relative_url %}
+  {% endunless %}
+  <img class="entry-cover entry-cover--{{ include.variant }}"
+       src="{{ cover_url | escape }}" alt="{{ include.entry.cover_alt | escape }}"
+       decoding="async"{% if include.variant == "thumbnail" %} loading="lazy"{% endif %}>
+{% endif %}

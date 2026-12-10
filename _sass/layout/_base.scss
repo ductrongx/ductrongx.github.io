@@ -11,6 +11,10 @@ html {
   
   scroll-behavior: smooth;
 
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+
   @include breakpoint($x-large) {
     --site-max-width: #{$site-max-width};
   }

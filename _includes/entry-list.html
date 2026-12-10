@@ -1,0 +1,41 @@
+{% assign heading = include.heading | default: "h2" %}
+<ul class="entry-list">
+  {% for entry in include.entries %}
+    {% assign entry_title = entry.list_title | default: entry.title | escape %}
+    <li class="entry-list__item">
+      <div class="entry-list__text">
+        {% if entry.collection == "posts" %}
+          <time class="entry-list__meta" datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%b %-d, %Y" }}</time>
+        {% elsif entry.collection == "publications" or entry.venue %}
+          <p class="entry-list__meta">
+            {% if entry.venue %}<cite>{{ entry.venue | escape }}</cite>{% endif %}
+            {% if entry.collection == "publications" and entry.date %}
+              {% if entry.venue %} · {% endif %}<time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%Y" }}</time>
+            {% endif %}
+          </p>
+        {% endif %}
+
+        <{{ heading }} class="entry-list__title">
+          <a href="{{ entry.url | relative_url }}">{{ entry_title }}</a>
+        </{{ heading }}>
+
+        {% if entry.authors and entry.authors != empty %}
+          <p class="entry-list__authors">{{ entry.authors | join: ", " | escape }}</p>
+        {% endif %}
+        {% if entry.summary and entry.summary != empty %}
+          <p class="entry-list__summary">{{ entry.summary | escape }}</p>
+        {% endif %}
+        {% if entry.paperurl or entry.codeurl or entry.demourl or entry.slidesurl or entry.bibtexurl %}
+          <p class="entry-list__links">
+            {% if entry.paperurl %}<a href="{{ entry.paperurl | escape }}">Paper<span class="sr-only"> for {{ entry_title }}</span></a>{% endif %}
+            {% if entry.codeurl %}<a href="{{ entry.codeurl | escape }}">Code<span class="sr-only"> for {{ entry_title }}</span></a>{% endif %}
+            {% if entry.demourl %}<a href="{{ entry.demourl | escape }}">Demo<span class="sr-only"> for {{ entry_title }}</span></a>{% endif %}
+            {% if entry.slidesurl %}<a href="{{ entry.slidesurl | escape }}">Slides<span class="sr-only"> for {{ entry_title }}</span></a>{% endif %}
+            {% if entry.bibtexurl %}<a href="{{ entry.bibtexurl | escape }}">BibTeX<span class="sr-only"> for {{ entry_title }}</span></a>{% endif %}
+          </p>
+        {% endif %}
+      </div>
+      {% include cover-image.html entry=entry variant="thumbnail" %}
+    </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,16 @@
+---
+layout: archive
+title: "Projects"
+permalink: /projects/
+author_profile: true
+redirect_from:
+  - /portfolio/
+---
+
+{% assign projects = site.projects | where_exp: "project", "project.published != false" %}
+{% if projects.size == 0 %}
+  <p>Browse my public projects on <a href="https://github.com/{{ site.author.github }}?tab=repositories">GitHub</a>.</p>
+{% else %}
+  {% include entry-list.html entries=projects %}
+{% endif %}
+

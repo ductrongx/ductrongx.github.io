@@ -18,7 +18,14 @@
             </li>
           {% endfor %}
           <li id="theme-toggle" class="masthead__menu-item persist tail">
-            <button type="button" aria-label="Toggle color theme"><i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true" title="toggle theme"></i></button>
+            <button class="theme-toggle__trigger" type="button" aria-label="Color theme" aria-expanded="false" aria-controls="theme-options">
+              <i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+            </button>
+            <div id="theme-options" class="theme-options" role="group" aria-label="Color theme" hidden>
+              <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+              <button type="button" data-theme-choice="paper" aria-pressed="false">Paper</button>
+              <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            </div>
           </li>
         </ul>
         <button class="greedy-nav__toggle" type="button"><span class="navicon"></span></button>

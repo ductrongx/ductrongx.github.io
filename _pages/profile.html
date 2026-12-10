@@ -1,0 +1,78 @@
+---
+layout: single
+permalink: /profile/
+title: "Profile"
+author_profile: true
+---
+
+<div class="profile">
+  <p>I’m Nguyen Trong Duc, a final-year Information Technology student at the University of Transport Ho Chi Minh City pursuing AI engineering. My recent work includes building and evaluating LLM agents for e-commerce, developing tools for incident analysis, and connecting AI workflows to real-time systems.</p>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+    <article class="profile__entry">
+      <p class="profile__meta">
+        <strong><time datetime="2026">2026</time> – Present</strong>
+      </p>
+      <div>
+        <h3>AI Engineering Mentee</h3>
+        <p class="profile__affiliation">SUDO CODE AI Engineering Program · Women Techmakers HCMC</p>
+        <p>Selected as one of 36 mentees. Built and evaluated an LLM agent for e-commerce telesales that carries customer context across sessions and uses tools and retrieval.</p>
+      </div>
+    </article>
+
+    <article class="profile__entry">
+      <p class="profile__meta">
+        <strong><time datetime="2026-05">May 2026</time> – <time datetime="2026-08">Aug 2026</time></strong>
+      </p>
+      <div>
+        <h3>Software Engineering Trainee</h3>
+        <p class="profile__affiliation">Viettel Digital Talent Program</p>
+        <p>Built a monitoring system that handled bursts of 500 logs every two seconds. Added anomaly detection, AI-assisted incident analysis, and alert deduplication.</p>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+    <article class="profile__entry">
+      <p class="profile__meta">
+        <strong><time datetime="2023">2023</time> – <time datetime="2027">2027</time></strong>
+        <span>Ho Chi Minh City, Vietnam</span>
+      </p>
+      <div>
+        <h3>Bachelor of Information Technology</h3>
+        <p class="profile__affiliation"><a href="https://uth.edu.vn/">University of Transport Ho Chi Minh City (UTH)</a></p>
+        <p><strong>GPA</strong> 3.6/4.0</p>
+        <p><strong>Core coursework</strong> Data Structures and Algorithms, Object-Oriented Programming (Java), Database Management Systems, Operating Systems, Software Engineering, and Artificial Intelligence.</p>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="technical-expertise">
+    <h2 id="technical-expertise">Technical Expertise</h2>
+{% capture technical_expertise %}
+- **LLM Systems** — LangChain, LangGraph, DSPy, RAG, tool calling, agent evaluation
+- **AI &amp; Machine Learning** — TensorFlow, scikit-learn, NumPy, pandas, deep learning, NLP
+- **Programming &amp; Backend** — Python, Java, JavaScript, Spring Boot, Express.js, REST APIs, distributed systems
+- **Data &amp; Messaging** — MySQL, PostgreSQL, MongoDB, ClickHouse, Redis, Kafka
+- **Cloud &amp; Observability** — Google Cloud (Cloud Run, Cloud SQL, Global Load Balancing, Cloud Monitoring), Terraform, Prometheus
+- **Development Tools** — Git, Linux, Docker, CI/CD
+{% endcapture %}
+    {{ technical_expertise | markdownify }}
+  </section>
+
+  <section aria-labelledby="research-interests">
+    <h2 id="research-interests">Research Interests</h2>
+    <div class="research-topics">
+      <h3>NLP and Language Models</h3>
+      <p>How does the choice of training data affect how well a model handles unfamiliar text?</p>
+
+      <h3>Model Training and Evaluation</h3>
+      <p>How can we tell whether an improvement holds up on new examples and identify the cases where a model still fails?</p>
+
+      <h3>Agentic AI</h3>
+      <p>How can we evaluate whether an agent chooses the right tools and recovers from errors during a multi-step task?</p>
+    </div>
+  </section>
+</div>

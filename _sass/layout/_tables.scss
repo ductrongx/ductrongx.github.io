@@ -36,3 +36,9 @@ td {
 tr, td, th {
   vertical-align: middle;
 }
+
+@media (max-width: 360px) {
+  .page__content :is(th, td) {
+    padding-inline: 0.35em;
+  }
+}

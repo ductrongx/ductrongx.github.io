@@ -11,9 +11,11 @@
 1. Edit site-wide configuration in `_config.yml` and double check that the `url` is the one that you just selected in the previous step and that `repository` reflects the correct path for your repository.
 1. Add your site content, upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
 1. Check status by going to the repository settings, under: Settings -> Pages -> Source: GitHub Actions
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+1. (Optional) Use the scripts in `markdown_generator` to generate publication Markdown from tabular or bibliographic data.
 
 See more info at https://academicpages.github.io/
+
+Saved Markdown examples, HTML page templates, and sample attachments are indexed in [Template reference](reference/README.md).
 
 ### Additional Tutorials
 

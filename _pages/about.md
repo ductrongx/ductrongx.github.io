@@ -1,14 +1,11 @@
 ---
 permalink: /
 title: "AI Engineer"
+subtitle: "NLP, LLMs & Agentic AI"
 author_profile: true
 redirect_from:
   - /about/
   - /about.html
 ---
 
-I'm Nguyen Trong Duc, an AI engineer and a student at [University of Transport Ho Chi Minh City (UTH)](https://uth.edu.vn/). I'm interested in how language models can move from understanding text to completing useful tasks with tools and other software.
-
-What I enjoy most is working across both sides of the problem: training and evaluating models, then building systems around them. My main interests are natural language processing, large language models, and agentic AI.
-
-[Explore projects]({{ '/projects/' | relative_url }}) · [View CV]({{ '/cv/' | relative_url }})
+I'm Nguyen Trong Duc, an IT student at the [University of Transport Ho Chi Minh City (UTH)](https://uth.edu.vn/). My interests include natural language processing, large language models, and agentic AI. I enjoy training and evaluating models, and I'm particularly interested in how language models can use tools to solve problems that take several steps.

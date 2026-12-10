@@ -1,0 +1,20 @@
+$paper-background: #faf9f5;
+
+html[data-theme="paper"] {
+  color-scheme: light;
+  --global-bg-color: #{$paper-background};
+  --global-footer-bg-color: #f0eee6;
+  --global-border-color: #e8e6dc;
+  --global-dark-border-color: #c5beb0;
+  --global-code-background-color: #f2efe7;
+  --global-code-text-color: #29271f;
+  --global-fig-caption-color: #625c52;
+  --global-link-color: #28675d;
+  --global-link-color-hover: #17483f;
+  --global-link-color-visited: #28675d;
+  --global-masthead-link-color: #3a372e;
+  --global-masthead-link-color-hover: #17483f;
+  --global-text-color: #27251f;
+  --global-text-color-light: #625c52;
+  --global-thead-color: #f0eee6;
+}
