@@ -16,15 +16,15 @@ layout: compress
     {% include browser-upgrade.html %}
     {% include masthead.html %}
 
-    {{ content }}
-
-    <div class="page__footer">
-      <footer>
-        {% include footer/custom.html %}
-        {% include footer.html %}
-      </footer>
+    <div class="site-content">
+      {{ content }}
     </div>
 
+    <div class="page__footer" aria-hidden="true">
+      <img src="{{ '/images/saigon-ai-footer.png' | relative_url }}" width="2172" height="724" alt="" loading="lazy" decoding="async">
+    </div>
+
+    {% include footer/custom.html %}
     {% include scripts.html %}
 
   </body>

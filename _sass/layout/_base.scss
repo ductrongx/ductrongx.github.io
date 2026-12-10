@@ -2,11 +2,18 @@
    BASE ELEMENTS
    ========================================================================== */
 html {
+  --site-max-width: #{$large};
+
   /* sticky footer fix */
   position: relative;
   min-height: 100%;
+  scrollbar-gutter: stable;
   
   scroll-behavior: smooth;
+
+  @include breakpoint($x-large) {
+    --site-max-width: #{$site-max-width};
+  }
 }
 
 body {
@@ -14,9 +21,12 @@ body {
   color: var(--global-text-color);
   background-color: var(--global-bg-color);
 
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   padding: $masthead-height 0 0;
-  padding-bottom: 9em;
   font-family: $global-font-family;
   line-height: 1.5;
 
@@ -26,11 +36,16 @@ body {
   }
 }
 
+.site-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
 h1, h2, h3, h4, h5, h6 {
   margin: 2em 0 0.5em;
   line-height: 1.2;
   font-family: $header-font-family;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 h1 {

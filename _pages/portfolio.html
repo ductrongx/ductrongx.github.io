@@ -1,14 +1,19 @@
 ---
 layout: archive
-title: "Portfolio"
-permalink: /portfolio/
+title: "Projects"
+permalink: /projects/
 author_profile: true
+redirect_from:
+  - /portfolio/
 ---
 
 {% include base_path %}
 
 
-{% for post in site.portfolio %}
+{% assign projects = site.portfolio | where_exp: "project", "project.published != false" %}
+{% for post in projects %}
   {% include archive-single.html %}
+{% else %}
+  <p>Browse my public projects on <a href="https://github.com/{{ site.author.github }}?tab=repositories">GitHub</a>.</p>
 {% endfor %}
 
